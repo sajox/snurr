@@ -10,17 +10,15 @@
 
 ### API changes
 
-- Added an optional callback for `end events` to enable handling of such events, updating the model upon errors, or sending messages to external systems.
-- Added an optional callback for `intermediate throw events` to enable handling of such events, for example, sending messages to external systems.
-- Added an optional callback for `intermediate catch events` to enable handling of such events, for example, waiting for a timer.
 - Using `Cow<'static, str>` instead of `&'static str` to be more flexible with different types of strings.
 - Added convenient factory methods for cases where conversions via `From` are not used.
-- Error redesign.
 - Support for `Panic`. Enables terminating the process from task and gateways. The process returns a RunTimeError::Panic containing the specified error.
 - Renamed Enum `With` to `Inclusive`.
 - New enum types `Exclusive`, `Task`, `IntermediateEvent`.
-- Improved process termination on termination events.
-- Single threaded mode now alternate parallel flows to simulate concurrent behavior.
+- Error redesign.
+- Added an optional callback for `end events` to enable handling of such events, updating the model upon errors, or sending messages to external systems.
+- Added an optional callback for `intermediate throw events` to enable handling of such events, for example, sending messages to external systems.
+- Added an optional callback for `intermediate catch events` to enable handling of such events, for example, waiting for a timer.
 - Removed typestate pattern with regular builder. Now use `ProcessBuilder::new` and `build()` to create the runnable `Process`.
 - Removed `Arc` and `Mutex` usage in Snurr and let the user choose. Callbacks now use `&T` instead of `Arc<Mutex<T>>`.
     - Change your process type to `ProcessBuilder::<Arc<Mutex<YourModel>>>::new` to maintain compatibility with existing code.
@@ -39,6 +37,8 @@
 
 ### Fixes
 
+- Improved process termination on termination events.
+- Single threaded mode now alternate parallel flows to simulate concurrent behavior.
 - Subprocess now terminates the process prematurely and triggers the interrupting boundary event on end events with a symbol.
 - When a task or gateways had been assigned a `name` in BPMN, it was not possible to use the BPMN `id` instead when register functions.
     - Using an BPMN `id` can be fragile as it can regenerate depending on what you do in the BPMN tool.
