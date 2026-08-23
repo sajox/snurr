@@ -27,7 +27,7 @@ This is not intended to be a full-fledged BPMN 2.0 solution, but rather a soluti
 
 ```toml
 [dependencies]
-snurr = { git = "https://github.com/sajox/snurr.git" }
+snurr = "0.15"
 log = "0.4"
 pretty_env_logger = "0.5"
 ```

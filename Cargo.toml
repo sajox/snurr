@@ -1,6 +1,6 @@
 [package]
 name = "snurr"
-version = "0.15.0-wip"
+version = "0.15.0"
 edition = "2024"
 rust-version = "1.88"
 authors = ["sajox"]
@@ -22,7 +22,7 @@ name = "counter"
 name = "reusable"
 
 [dependencies]
-quick-xml = { git = "https://github.com/tafia/quick-xml.git", rev = "daa7b91b872a3c78a3a3b6eecb48a44f33911d59" }
+quick-xml = "0.42"
 log = "0.4"
 rayon = { version = "1", optional = true }
 
