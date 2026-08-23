@@ -535,6 +535,17 @@ fn parallel_one_in_and_out() -> Result<()> {
     Ok(())
 }
 
+// the `token` and its `Return` need to have same index. This test fails if things are rearranged. See flow_alternator function in engine.rs.
+#[test]
+fn engline_sync_test() -> Result<()> {
+    let bpmn = ProcessBuilder::new("tests/files/engline_sync_test.bpmn")?
+        .task(COUNT_1, func_cnt(1))
+        .build()?;
+    let result = bpmn.run(Default::default())?;
+    assert_eq!(result.lock().unwrap().count, 16);
+    Ok(())
+}
+
 #[test]
 fn conditional_sequence_flows() -> Result<()> {
     let failed =

@@ -151,25 +151,27 @@ impl<T> Process<T> {
     where
         T: Send + Sync,
     {
-        let mut result = vec![];
-        let mut queue = std::collections::VecDeque::from_iter(tokens.iter().cloned());
-        while let Some(token) = queue.pop_front() {
-            match self.flow(token, input) {
-                Ok(Return::Continue(value)) => queue.push_back(value),
+        // Resize the result vec to tokens.len() and init with None
+        let mut result = Vec::new();
+        result.resize_with(tokens.len(), || None);
 
-                // terminate event, stop working.
+        // Add the result to the corresponding index, as the engine requires it.
+        let mut queue = std::collections::VecDeque::from_iter(tokens.iter().cloned().enumerate());
+        while let Some((index, token)) = queue.pop_front() {
+            match self.flow(token, input) {
+                Ok(Return::Continue(value)) => queue.push_back((index, value)),
                 end @ Ok(Return::End(Event {
                     event_type: EventType::End,
                     symbol: Symbol::Terminate,
                     ..
                 })) => {
-                    result.push(end);
+                    result[index] = Some(end);
                     break;
                 }
-                other => result.push(other),
+                other => result[index] = Some(other),
             }
         }
-        result
+        result.into_iter().flatten().collect()
     }
 
     // One step forward for selected flow
