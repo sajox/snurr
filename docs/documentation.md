@@ -268,7 +268,8 @@ End events have different effects depending on where they are used. In a regular
 - **Error** In a subprocess, ends and run the error boundary.
 - **Escalation** In a subprocess, ends and run the Escalation boundary.
 - **Signal** In a subprocess, ends and run the Signal boundary.
-- **Terminate** ends the process. In a subprocess, ends and continues with the parent process.
+- **Terminate** ends the process. In a subprocess, ends and continues with the parent process. 
+    - If a process has parallel flows where one of the flows contains a subprocess, the end event does not terminate the subprocess if it has already started. Termination is confirmed once the subprocess has completed.
 
 #### Listen to end events
 
