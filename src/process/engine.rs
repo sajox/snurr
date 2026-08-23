@@ -15,6 +15,8 @@ type Tokens<'a> = Cow<'a, [usize]>;
 
 #[derive(Debug)]
 enum Return<'a> {
+    #[cfg(feature = "parallel")]
+    Terminated,
     Continue(usize),
     Fork(Tokens<'a>),
     Join(&'a Gateway),
@@ -54,9 +56,12 @@ impl<T> Process<T> {
                 #[cfg(feature = "parallel")]
                 {
                     use rayon::iter::{IntoParallelRefIterator, ParallelIterator};
+                    use std::sync::atomic::AtomicBool;
+
+                    let terminated = AtomicBool::new(false);
                     let results: Vec<_> = active_tokens
                         .par_iter()
-                        .map(|token| self.flow_loop(*token, &input))
+                        .map(|token| self.flow_loop(*token, &input, &terminated))
                         .collect::<Vec<_>>();
                     results.into_iter()
                 }
@@ -129,13 +134,28 @@ impl<T> Process<T> {
         &'a self,
         mut current_id: usize,
         input: &ExecuteInput<'a, T>,
+        terminated: &std::sync::atomic::AtomicBool,
     ) -> Result<Return<'a>, RuntimeError>
     where
         T: Send + Sync,
     {
         loop {
+            if terminated.load(std::sync::atomic::Ordering::Relaxed) {
+                log::trace!("Termination confirmed `{:?}`", std::thread::current().id());
+                return Ok(Return::Terminated);
+            }
+
             match self.flow(current_id, input) {
                 Ok(Return::Continue(value)) => current_id = value,
+                end @ Ok(Return::End(Event {
+                    event_type: EventType::End,
+                    symbol: Symbol::Terminate,
+                    ..
+                })) => {
+                    log::trace!("Termination occured `{:?}`", std::thread::current().id());
+                    terminated.store(true, std::sync::atomic::Ordering::Relaxed);
+                    return end;
+                }
                 other => return other,
             }
         }

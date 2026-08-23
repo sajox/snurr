@@ -5,7 +5,7 @@ use snurr::{
         Result, RuntimeError,
     },
 };
-use std::{borrow::Cow, sync::Mutex};
+use std::{borrow::Cow, sync::Mutex, time::Duration};
 
 const COUNT_1: &str = "Count 1";
 const COUNT_2: &str = "Count 2";
@@ -602,12 +602,16 @@ fn single_flow() -> Result<()> {
 fn terminate_event() -> Result<()> {
     let bpmn = ProcessBuilder::new("tests/files/terminate_event.bpmn")?
         .task(COUNT_1, func_cnt(1))
+        .task("expensive", |_| {
+            std::thread::sleep(Duration::from_micros(100));
+            Task::default()
+        })
         .exclusive("Terminate?", |_| "YES".into())
         .build()?;
     let result = bpmn.run(Default::default())?;
 
-    // NOTE 2 or 3 is OK result. The order in concurrent scenarios might differ.
-    assert!(matches!(result.lock().unwrap().count, 2 | 3));
+    // The order in concurrent scenarios might differ.
+    assert!(matches!(result.lock().unwrap().count, 2 | 3 | 4));
     Ok(())
 }
 
