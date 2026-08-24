@@ -1,6 +1,6 @@
 # Changes
 
-## Main branch (BREAKING CHANGES)
+## Version 0.15.0
 
 ### Updated documentation
 
@@ -51,7 +51,7 @@
 - Updated to quick-xml new API
 - Removed thiserror
 
-## Version 0.14
+## Version 0.14.0
 
 - Make the parallel join less permissive for BPMN design errors and respect the number of tokens required before proceeding. Returns an error if gateway is stalled.
 - Added support for cancel event. Used in transactions.
