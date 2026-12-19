@@ -117,7 +117,7 @@ fn collect_attributes(bs: &quick_xml::events::BytesStart<'_>) -> HashMap<Attrib,
         .filter(|attribute| !attribute.value.is_empty())
         .filter_map(|attribute| {
             Some((
-                attribute.key.local_name().into_inner().try_into().ok()?,
+                attribute.key.local_name().into_inner().parse().ok()?,
                 attribute.value.into(),
             ))
         })

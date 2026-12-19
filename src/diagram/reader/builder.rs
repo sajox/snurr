@@ -56,7 +56,7 @@ impl DataBuilder {
 
     pub(super) fn update_symbol(&mut self, bpmn_type: &str) -> Result<(), ParseError> {
         if let Some(RawData { symbol, .. }) = self.stack.last_mut() {
-            *symbol = bpmn_type.try_into().map_err(ParseErrorKind::Bpmn)?;
+            *symbol = bpmn_type.parse().map_err(ParseErrorKind::Bpmn)?;
         }
         Ok(())
     }
@@ -248,7 +248,7 @@ impl TryFrom<RawData> for Bpmn {
             | BOUNDARY_EVENT
             | INTERMEDIATE_CATCH_EVENT
             | INTERMEDIATE_THROW_EVENT => Bpmn::Event(Event {
-                event_type: bpmn_type.try_into()?,
+                event_type: bpmn_type.parse()?,
                 symbol,
                 id,
                 name,
@@ -258,7 +258,7 @@ impl TryFrom<RawData> for Bpmn {
             TASK | SCRIPT_TASK | USER_TASK | SERVICE_TASK | CALL_ACTIVITY | RECEIVE_TASK
             | SEND_TASK | MANUAL_TASK | BUSINESS_RULE_TASK | SUB_PROCESS | TRANSACTION => {
                 Bpmn::Activity(Activity {
-                    activity_type: bpmn_type.try_into()?,
+                    activity_type: bpmn_type.parse()?,
                     id,
                     func_idx: None,
                     data_index,
@@ -268,7 +268,7 @@ impl TryFrom<RawData> for Bpmn {
             }
             EXCLUSIVE_GATEWAY | PARALLEL_GATEWAY | INCLUSIVE_GATEWAY | EVENT_BASED_GATEWAY => {
                 Bpmn::Gateway(Gateway {
-                    gateway_type: bpmn_type.try_into()?,
+                    gateway_type: bpmn_type.parse()?,
                     id,
                     func_idx: None,
                     name,

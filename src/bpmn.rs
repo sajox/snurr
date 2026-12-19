@@ -3,7 +3,7 @@ use crate::{
     process::{DiagramError, RuntimeError},
 };
 use core::fmt;
-use std::fmt::Display;
+use std::{fmt::Display, str::FromStr};
 
 pub(crate) const _DEFINITIONS: &str = "definitions";
 pub(crate) const PROCESS: &str = "process";
@@ -147,10 +147,10 @@ pub(crate) enum Attrib {
     TargetRef,
 }
 
-impl TryFrom<&str> for Attrib {
-    type Error = BpmnError;
+impl FromStr for Attrib {
+    type Err = BpmnError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Ok(match value {
             ATTRIB_ATTACHED_TO_REF => Attrib::AttachedToRef,
             ATTRIB_CANCEL_ACTIVITY => Attrib::CancelActivity,
@@ -175,10 +175,10 @@ pub(crate) enum EventType {
     Start,
 }
 
-impl TryFrom<&str> for EventType {
-    type Error = BpmnError;
+impl FromStr for EventType {
+    type Err = BpmnError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Ok(match value {
             BOUNDARY_EVENT => EventType::Boundary,
             END_EVENT => EventType::End,
@@ -210,10 +210,10 @@ pub(crate) enum ActivityType {
     BusinessRuleTask,
 }
 
-impl TryFrom<&str> for ActivityType {
-    type Error = BpmnError;
+impl FromStr for ActivityType {
+    type Err = BpmnError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Ok(match value {
             SUB_PROCESS | TRANSACTION => ActivityType::SubProcess,
             TASK => ActivityType::Task,
@@ -244,10 +244,10 @@ pub(crate) enum GatewayType {
     EventBased,
 }
 
-impl TryFrom<&str> for GatewayType {
-    type Error = BpmnError;
+impl FromStr for GatewayType {
+    type Err = BpmnError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Ok(match value {
             EXCLUSIVE_GATEWAY => GatewayType::Exclusive,
             INCLUSIVE_GATEWAY => GatewayType::Inclusive,
@@ -287,10 +287,10 @@ impl Display for Symbol {
     }
 }
 
-impl TryFrom<&str> for Symbol {
-    type Error = BpmnError;
+impl FromStr for Symbol {
+    type Err = BpmnError;
 
-    fn try_from(value: &str) -> Result<Self, BpmnError> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         let ty = match value {
             CANCEL_EVENT_DEFINITION => Symbol::Cancel,
             COMPENSATE_EVENT_DEFINITION => Symbol::Compensation,
